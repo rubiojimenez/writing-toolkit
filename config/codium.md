@@ -42,6 +42,7 @@ In my setup, this yields, in alphabetical order, the following list:
     tecosaur.latex-utilities
     the0807.uv-toolkit
     timonwong.shellcheck
+    yzhang.markdown-all-in-one
 
 ## 2. Installing extensions
 
