@@ -69,8 +69,6 @@ It is intended for quick commits where all current changes are staged together.
 
 `sortbib`: Sorts BibTeX databases alphabetically by entry key and orders the fields likewise within each entry.
 
-I use this less nowadays in favour of JabRef.
-
 ## Requirements
 
 Depending on which templates and utilities you use, the following may be required:
