@@ -27,7 +27,9 @@ from bibtexparser.latexenc import latex_to_unicode
 
 
 def normalise_surname(name):
+    name = re.sub(r"\\ifmmode.*?\\else\s*(.*?)\\fi(?:\{\})?", r"\1", name)
     name = latex_to_unicode(name)
+    name = name.translate(str.maketrans({"ł": "l", "Ł": "L", "ø": "o", "Ø": "O", "ß": "ss"}))
     name = unicodedata.normalize("NFKD", name)
     name = "".join(c for c in name if not unicodedata.combining(c))
     parts = re.findall(r"[A-Za-z0-9]+", name)
@@ -174,6 +176,12 @@ def sort_bibtex_file(input_file, output_file):
         bib_database = bibtexparser.load(bibtex_file, parser=parser)
 
     for entry in bib_database.entries:
+        if isinstance(entry.get("doi"), str):
+            entry["doi"] = re.sub(r"^https?://(?:dx\.)?doi\.org/", "", entry["doi"], flags=re.I)
+        if isinstance(entry.get("issn"), str):
+            entry["issn"] = re.sub(r"^(\d{4})(\d{3}[\dXx])$", r"\1-\2", entry["issn"])
+        if isinstance(entry.get("pages"), str):
+            entry["pages"] = re.sub(r"^(\d+)-(\d+)$", r"\1--\2", entry["pages"])
         normalise_arxiv(entry)
 
     regenerate_keys(bib_database.entries)
