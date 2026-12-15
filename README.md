@@ -68,21 +68,3 @@ git push
 It is intended for quick commits where all current changes are staged together.
 
 `sortbib`: Sorts BibTeX databases alphabetically by entry key and orders the fields likewise within each entry.
-
-## Requirements
-
-Depending on which templates and utilities you use, the following may be required:
-
-- TeX Live;
-- XeLaTeX;
-- Pandoc;
-- Python;
-- Git.
-
-## Contributing
-
-Suggestions and contributions of additional templates are welcome.
-
-## License
-
-This project is licensed under the GPL-3.0 License.
