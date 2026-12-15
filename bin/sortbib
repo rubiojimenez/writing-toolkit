@@ -9,17 +9,25 @@ Sort a BibTeX database by entry key and reorder the fields within each entry.
 
 Usage:
 Run the script with the name of a BibTeX file, with or without the .bib extension.
-The file is sorted in place.
+A backup of the original file is created with the .bak suffix before sorting.
 """
 
 import sys
 import os
+import shutil
 import bibtexparser
 import bibtexparser.bwriter
+import bibtexparser.bparser
 
 def sort_bibtex_file(input_file, output_file):
+    parser = bibtexparser.bparser.BibTexParser(
+        common_strings=True,
+        interpolate_strings=False,
+        ignore_nonstandard_types=False
+    )
+
     with open(input_file, "r", encoding="utf-8") as bibtex_file:
-        bib_database = bibtexparser.load(bibtex_file)
+        bib_database = bibtexparser.load(bibtex_file, parser=parser)
 
     bib_database.entries = sorted(bib_database.entries, key=lambda x: x["ID"].lower())
 
@@ -58,6 +66,7 @@ if __name__ == "__main__":
     tmp_file = f"{input_file}.tmp"
 
     try:
+        shutil.copy2(input_file, f"{input_file}.bak")
         sort_bibtex_file(input_file, tmp_file)
         os.replace(tmp_file, input_file)
     except Exception as e:
