@@ -206,8 +206,11 @@ def sort_bibtex_file(input_file, output_file):
     writer.order_entries_by = None
     writer.indent = "    "
 
+    content = writer.write(bib_database)
+    content = re.sub(r"(?m)(^\})[ \t]*\n(?:[ \t]*\n)*([ \t]*@comment\{jabref-meta:)", r"\1\n\n\2", content, count=1)
+
     with open(output_file, "w", encoding="utf-8") as bibfile:
-        bibfile.write(writer.write(bib_database))
+        bibfile.write(content)
 
 
 if __name__ == "__main__":
