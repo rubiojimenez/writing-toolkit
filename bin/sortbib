@@ -39,6 +39,9 @@ def base_key(entry):
     first_author = re.split(r"\s+and\s+", str(authors), maxsplit=1)[0]
 
     if first_author:
+        match = re.fullmatch(r"(.+?)\s+((?:[A-Z]\.\s*)+)", first_author.strip())
+        if match and "," not in first_author:
+            first_author = f"{match.group(1)}, {match.group(2).strip()}"
         name = splitname(first_author, strict_mode=False)
         surname = normalise_surname(" ".join(name["von"] + name["last"]))
     else:
