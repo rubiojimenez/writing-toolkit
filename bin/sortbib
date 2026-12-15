@@ -194,6 +194,7 @@ def sort_bibtex_file(input_file, output_file):
         entry.update(ordered)
 
     writer = BibTexWriter()
+    writer.contents = ["strings", "preambles", "entries", "comments"]
     writer.order_entries_by = None
     writer.indent = "    "
 
