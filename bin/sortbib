@@ -6,7 +6,6 @@
 
 """
 Sort a BibTeX database by entry key and reorder the fields within each entry.
-Normalise citation keys and preserve title capitalisation.
 
 Usage:
 Run the script with the name of a BibTeX file, with or without the .bib extension.
