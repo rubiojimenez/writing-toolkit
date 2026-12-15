@@ -6,6 +6,7 @@
 
 """
 Sort a BibTeX database by entry key and reorder the fields within each entry.
+Normalise citation keys and preserve title capitalisation.
 
 Usage:
 Run the script with the name of a BibTeX file, with or without the .bib extension.
@@ -14,10 +15,117 @@ A backup of the original file is created with the .bak suffix before sorting.
 
 import sys
 import os
+import re
 import shutil
+import unicodedata
 import bibtexparser
 import bibtexparser.bwriter
 import bibtexparser.bparser
+
+from collections import defaultdict
+from bibtexparser.customization import splitname
+from bibtexparser.latexenc import latex_to_unicode
+
+
+def normalise_surname(name):
+    name = latex_to_unicode(name)
+    name = unicodedata.normalize("NFKD", name)
+    name = "".join(c for c in name if not unicodedata.combining(c))
+    parts = re.findall(r"[A-Za-z0-9]+", name)
+    return "".join(p[0].upper() + p[1:] for p in parts)
+
+
+def base_key(entry):
+    authors = entry.get("author") or entry.get("editor") or ""
+    first_author = re.split(r"\s+and\s+", str(authors), maxsplit=1)[0]
+
+    if first_author:
+        name = splitname(first_author, strict_mode=False)
+        surname = normalise_surname(" ".join(name["von"] + name["last"]))
+    else:
+        surname = normalise_surname(str(entry.get("organization", "")))
+
+    surname = surname or "Unknown"
+
+    date = str(entry.get("year") or entry.get("date") or "")
+    match = re.search(r"\b\d{4}\b", date)
+    year = match.group() if match else "ND"
+
+    return f"{surname}{year}"
+
+
+def alphabetical_suffix(index):
+    suffix = ""
+
+    while index >= 0:
+        suffix = chr(ord("a") + index % 26) + suffix
+        index = index // 26 - 1
+
+    return suffix
+
+
+def regenerate_keys(entries):
+    groups = defaultdict(list)
+    mapping = {}
+
+    for entry in entries:
+        groups[base_key(entry)].append(entry)
+
+    for base, group in groups.items():
+        group.sort(
+            key=lambda entry: (
+                re.sub(r"[{}]", "", str(entry.get("title", ""))).casefold(),
+                entry["ID"].casefold(),
+                entry["ID"]
+            )
+        )
+
+        for index, entry in enumerate(group):
+            old_key = entry["ID"]
+            suffix = alphabetical_suffix(index) if len(group) > 1 else ""
+            entry["ID"] = base + suffix
+            mapping[old_key] = entry["ID"]
+
+    for entry in entries:
+        for field in ("crossref", "xref"):
+            if field in entry and isinstance(entry[field], str):
+                entry[field] = mapping.get(entry[field], entry[field])
+
+        for field in ("related", "entryset", "xdata"):
+            if field in entry and isinstance(entry[field], str):
+                entry[field] = ", ".join(
+                    mapping.get(key.strip(), key.strip())
+                    for key in entry[field].split(",")
+                )
+
+    keys = [entry["ID"] for entry in entries]
+
+    if len(keys) != len(set(keys)):
+        raise ValueError("Duplicate citation keys detected")
+
+
+def protect_title(title):
+    title = title.strip()
+
+    if not title:
+        return title
+
+    if title.startswith("{") and title.endswith("}"):
+        depth = 0
+
+        for index, char in enumerate(title):
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+
+            if depth == 0:
+                if index == len(title) - 1:
+                    return title
+                break
+
+    return "{" + title + "}"
+
 
 def sort_bibtex_file(input_file, output_file):
     parser = bibtexparser.bparser.BibTexParser(
@@ -29,9 +137,14 @@ def sort_bibtex_file(input_file, output_file):
     with open(input_file, "r", encoding="utf-8") as bibtex_file:
         bib_database = bibtexparser.load(bibtex_file, parser=parser)
 
+    regenerate_keys(bib_database.entries)
+
     bib_database.entries = sorted(bib_database.entries, key=lambda x: x["ID"].lower())
 
     for entry in bib_database.entries:
+        if "title" in entry and isinstance(entry["title"], str):
+            entry["title"] = protect_title(entry["title"])
+
         fields = {k: v for k, v in entry.items() if k not in ["ENTRYTYPE", "ID"]}
         sorted_fields = dict(sorted(fields.items(), key=lambda x: x[0].lower()))
         new_entry = {"ENTRYTYPE": entry["ENTRYTYPE"], "ID": entry["ID"]}
