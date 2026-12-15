@@ -127,6 +127,41 @@ def protect_title(title):
     return "{" + title + "}"
 
 
+def normalise_arxiv(entry):
+    doi = str(entry.get("doi", "")).strip()
+    journal = str(entry.get("journal", "")).strip()
+    if doi and not re.match(r"10\.48550/arxiv\.", doi, re.I):
+        return
+    if journal and not re.match(r"arxiv\b", journal, re.I):
+        return
+    if entry["ENTRYTYPE"] not in ("article", "misc", "unpublished", "online"):
+        return
+
+    identifiers = set()
+    pattern = r"(?:\d{4}\.\d{4,5}|[a-z][a-z.\-]*/\d{7})(?:v\d+)?"
+    for field in ("doi", "url", "howpublished", "eprint", "journal"):
+        value = str(entry.get(field, "")).strip()
+        match = re.search(r"(?:10\.48550/arxiv\.|arxiv\.org/(?:abs|pdf)/|arxiv\s*:\s*) (" + pattern + r")", value, re.I | re.X)
+        if not match and field == "eprint" and str(entry.get("archiveprefix", entry.get("eprinttype", ""))).lower() == "arxiv":
+            match = re.fullmatch("(" + pattern + ")", value, re.I)
+        if match:
+            identifiers.add(re.sub(r"v\d+$", "", match.group(1), flags=re.I))
+
+    if len(identifiers) != 1:
+        return
+
+    identifier = identifiers.pop()
+    entry["ENTRYTYPE"] = "misc"
+    entry["doi"] = f"10.48550/arXiv.{identifier}"
+    entry["howpublished"] = f"arXiv:{identifier}"
+    entry["url"] = f"https://arxiv.org/abs/{identifier}"
+
+    for field in ("archiveprefix", "eprinttype", "eprint", "journal"):
+        entry.pop(field, None)
+    if str(entry.get("publisher", "")).lower() == "arxiv":
+        entry.pop("publisher", None)
+
+
 def sort_bibtex_file(input_file, output_file):
     parser = bibtexparser.bparser.BibTexParser(
         common_strings=True,
@@ -136,6 +171,9 @@ def sort_bibtex_file(input_file, output_file):
 
     with open(input_file, "r", encoding="utf-8") as bibtex_file:
         bib_database = bibtexparser.load(bibtex_file, parser=parser)
+
+    for entry in bib_database.entries:
+        normalise_arxiv(entry)
 
     regenerate_keys(bib_database.entries)
 
