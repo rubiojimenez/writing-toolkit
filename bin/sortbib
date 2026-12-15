@@ -19,8 +19,8 @@ import re
 import shutil
 import unicodedata
 import bibtexparser
-import bibtexparser.bwriter
-import bibtexparser.bparser
+from bibtexparser.bwriter import BibTexWriter
+from bibtexparser.bparser import BibTexParser
 
 from collections import defaultdict
 from bibtexparser.customization import splitname
@@ -45,13 +45,9 @@ def base_key(entry):
     else:
         surname = normalise_surname(str(entry.get("organization", "")))
 
-    surname = surname or "Unknown"
-
     date = str(entry.get("year") or entry.get("date") or "")
     match = re.search(r"\b\d{4}\b", date)
-    year = match.group() if match else "ND"
-
-    return f"{surname}{year}"
+    return f'{surname or "Unknown"}{match.group() if match else "ND"}'
 
 
 def alphabetical_suffix(index):
@@ -130,18 +126,19 @@ def protect_title(title):
 def normalise_arxiv(entry):
     doi = str(entry.get("doi", "")).strip()
     journal = str(entry.get("journal", "")).strip()
-    if doi and not re.match(r"10\.48550/arxiv\.", doi, re.I):
-        return
-    if journal and not re.match(r"arxiv\b", journal, re.I):
-        return
-    if entry["ENTRYTYPE"] not in ("article", "misc", "unpublished", "online"):
+    if (
+        (doi and not re.match(r"10\.48550/arxiv\.", doi, re.I))
+        or (journal and not re.match(r"arxiv\b", journal, re.I))
+        or entry["ENTRYTYPE"] not in ("article", "misc", "unpublished", "online")
+    ):
         return
 
     identifiers = set()
     pattern = r"(?:\d{4}\.\d{4,5}|[a-z][a-z.\-]*/\d{7})(?:v\d+)?"
+    prefix = r"(?:10\.48550/arxiv\.|arxiv\.org/(?:abs|pdf)/|arxiv\s*:\s*)"
     for field in ("doi", "url", "howpublished", "eprint", "journal"):
         value = str(entry.get(field, "")).strip()
-        match = re.search(r"(?:10\.48550/arxiv\.|arxiv\.org/(?:abs|pdf)/|arxiv\s*:\s*) (" + pattern + r")", value, re.I | re.X)
+        match = re.search(f"{prefix}({pattern})", value, re.I)
         if not match and field == "eprint" and str(entry.get("archiveprefix", entry.get("eprinttype", ""))).lower() == "arxiv":
             match = re.fullmatch("(" + pattern + ")", value, re.I)
         if match:
@@ -151,10 +148,12 @@ def normalise_arxiv(entry):
         return
 
     identifier = identifiers.pop()
-    entry["ENTRYTYPE"] = "misc"
-    entry["doi"] = f"10.48550/arXiv.{identifier}"
-    entry["howpublished"] = f"arXiv:{identifier}"
-    entry["url"] = f"https://arxiv.org/abs/{identifier}"
+    entry.update(
+        ENTRYTYPE="misc",
+        doi=f"10.48550/arXiv.{identifier}",
+        howpublished=f"arXiv:{identifier}",
+        url=f"https://arxiv.org/abs/{identifier}"
+    )
 
     for field in ("archiveprefix", "eprinttype", "eprint", "journal"):
         entry.pop(field, None)
@@ -163,7 +162,7 @@ def normalise_arxiv(entry):
 
 
 def sort_bibtex_file(input_file, output_file):
-    parser = bibtexparser.bparser.BibTexParser(
+    parser = BibTexParser(
         common_strings=True,
         interpolate_strings=False,
         ignore_nonstandard_types=False
@@ -177,20 +176,22 @@ def sort_bibtex_file(input_file, output_file):
 
     regenerate_keys(bib_database.entries)
 
-    bib_database.entries = sorted(bib_database.entries, key=lambda x: x["ID"].lower())
+    bib_database.entries.sort(key=lambda entry: entry["ID"].lower())
 
     for entry in bib_database.entries:
         if "title" in entry and isinstance(entry["title"], str):
             entry["title"] = protect_title(entry["title"])
 
-        fields = {k: v for k, v in entry.items() if k not in ["ENTRYTYPE", "ID"]}
-        sorted_fields = dict(sorted(fields.items(), key=lambda x: x[0].lower()))
-        new_entry = {"ENTRYTYPE": entry["ENTRYTYPE"], "ID": entry["ID"]}
-        new_entry.update(sorted_fields)
+        fields = sorted(
+            ((k, v) for k, v in entry.items() if k not in ("ENTRYTYPE", "ID")),
+            key=lambda item: item[0].lower()
+        )
+        ordered = {"ENTRYTYPE": entry["ENTRYTYPE"], "ID": entry["ID"]}
+        ordered.update(fields)
         entry.clear()
-        entry.update(new_entry)
+        entry.update(ordered)
 
-    writer = bibtexparser.bwriter.BibTexWriter()
+    writer = BibTexWriter()
     writer.order_entries_by = None
     writer.indent = "    "
 
@@ -220,10 +221,9 @@ if __name__ == "__main__":
         shutil.copy2(input_file, f"{input_file}.bak")
         sort_bibtex_file(input_file, tmp_file)
         os.replace(tmp_file, input_file)
-    except Exception as e:
+    except Exception:
         try:
-            if os.path.exists(tmp_file):
-                os.remove(tmp_file)
-        except Exception:
+            os.remove(tmp_file)
+        except OSError:
             pass
         raise
