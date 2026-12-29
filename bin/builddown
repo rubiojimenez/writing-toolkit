@@ -11,14 +11,17 @@ Usage:
     builddown file.md
     builddown --meta meta.yaml header.md 20*.md
     builddown --meta meta.yaml header.md 20*.md -o file.pdf
+    builddown --filter filter.lua file.md
 
 Behaviour:
     With one input file, the output uses the same name with a .pdf extension.
     With multiple input files, the default output is output.pdf.
+    Images are looked up next to each input file.
 """
 
 import argparse
 import glob
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -48,6 +51,13 @@ def main() -> None:
         help="YAML metadata file to pass to Pandoc.",
     )
     parser.add_argument(
+        "--filter",
+        type=Path,
+        action="append",
+        default=[],
+        help="Lua filter to pass to Pandoc; may be repeated.",
+    )
+    parser.add_argument(
         "-o",
         "--output",
         type=Path,
@@ -64,6 +74,11 @@ def main() -> None:
     if args.meta and not args.meta.is_file():
         print(f"Error: metadata file not found: {args.meta}", file=sys.stderr)
         sys.exit(1)
+
+    for lua in args.filter:
+        if not lua.is_file():
+            print(f"Error: filter not found: {lua}", file=sys.stderr)
+            sys.exit(1)
 
     inputs = expand_inputs(args.inputs)
 
@@ -91,6 +106,12 @@ def main() -> None:
 
     if args.meta:
         cmd.extend(["--metadata-file", str(args.meta)])
+
+    for lua in args.filter:
+        cmd.extend(["--lua-filter", str(lua)])
+
+    folders = dict.fromkeys(str(Path(name).parent) for name in inputs)
+    cmd.append("--resource-path=" + os.pathsep.join([".", *folders]))
 
     cmd.extend(inputs)
     cmd.extend(["-o", str(out), "--pdf-engine=xelatex"])
