@@ -45,6 +45,8 @@ I use the Libertinus typeface together with the corresponding Libertinus math fo
 For proposals and cover letters, I switch to sans serif to make them easier to read.
 Talks use the Argüelles Beamer theme, with Alegreya Sans for text and AMS Euler for equations.
 
+The templates are also covered by the [GPL-3.0 licence](LICENSE), but the content of any document written with them belongs to its author.
+
 ## Command-line utilities
 
 Helper scripts are provided for automating repetitive tasks:
