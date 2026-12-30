@@ -1,0 +1,26 @@
+\begin{frame}
+
+\frametitle{Slide with a TikZ diagram and a boxed message}
+
+\centering
+\begin{tikzpicture}[line width=.9pt]
+  \node at (0,0) {\atomicon};
+  \node at (3,0) {\measurementicon};
+  \node at (6,0) {\gaussianicon};
+
+  \node at (0,-1.2) {$\rho(\theta)$};
+  \node at (3,-1.2) {$M(x)$};
+  \node at (6,-1.2) {$p(x|\theta)$};
+
+  \draw[->] (1.1,-1.2) -- (1.9,-1.2);
+  \draw[->] (4.1,-1.2) -- (4.9,-1.2);
+\end{tikzpicture}
+
+\vspace{.7cm}
+\begin{minipage}{.8\textwidth}
+\begin{messagebox}{Long-term goal}
+  One or two sentences with the \textbf{main idea} in bold.
+\end{messagebox}
+\end{minipage}
+
+\end{frame}

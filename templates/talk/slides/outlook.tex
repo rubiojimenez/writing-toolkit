@@ -1,0 +1,26 @@
+\begin{frame}
+
+\frametitle{Slide with a research programme}
+
+\centering
+\begin{tikzpicture}[
+  line width=.9pt,
+  main/.style={fill=storygrey,text=white,font=\bfseries,align=center},
+  strand/.style={main,rounded corners=3pt,minimum width=2.9cm,minimum height=1.1cm},
+  description/.style={anchor=west,text width=5cm,font=\small}
+]
+  \node[main,circle,minimum size=3cm] (programme) at (0,0) {Research\\programme};
+
+  \node[strand] (first) at (4.1,1.9) {First\\strand};
+  \node[strand] (second) at (4.1,0) {Second\\strand};
+  \node[strand] (third) at (4.1,-1.9) {Third\\strand};
+
+  \node[description] at (5.8,1.9) {Open problem and why it matters.};
+  \node[description] at (5.8,0) {Open problem and why it matters.};
+  \node[description] at (5.8,-1.9) {Open problem and why it matters.};
+
+  \foreach \strand in {first,second,third}
+    \draw[storygrey] (programme) -- (\strand.west);
+\end{tikzpicture}
+
+\end{frame}

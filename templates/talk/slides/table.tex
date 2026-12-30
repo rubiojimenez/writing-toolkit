@@ -1,0 +1,24 @@
+\begin{frame}
+
+\frametitle{Slide with definitions in a table}
+
+\centering
+\begin{tblr}{
+  colspec={Q[3cm]Q[8cm]},
+  row{even}={bg=mygrey!60},
+  column{1}={bg=storygrey,fg=white}
+}
+  Estimator & $\displaystyle \tilde{\vartheta}(x) = f^{-1} \left[ \int d\theta \, p(\theta|x) f(\theta) \right]$ \\
+  Measurement & $\mathcal{S} \rho_0 + \rho_0 \mathcal{S} = 2 \rho_1$ \\
+  Precision gain & \keyresult{\mathcal{G} = \operatorname{Tr} (\rho_0 \mathcal{S}^2)} \\
+\end{tblr}
+
+\vspace{.4cm}
+where $\displaystyle \rho_k = \int d\theta \, p(\theta) \rho(\theta) f(\theta)^k$.
+
+\source{
+  \doi{10.1103/PhysRevA.110.L030401}{Phys. Rev. A 110, L030401 (2024)}\\
+  \doi{10.1088/2058-9565/ae08e1}{Quantum Sci. Technol. 10, 045053 (2025)}
+}
+
+\end{frame}

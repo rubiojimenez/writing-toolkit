@@ -1,0 +1,18 @@
+\begin{frame}
+
+\frametitle{Slide with a step-by-step procedure}
+
+\begin{enumerate}[label=\step{\arabic*},itemsep=.35cm]
+  \item \textbf{Statistical model}: \emph{first ingredient}.
+  \item \textbf{Invariance}: $\theta' = \gamma \theta$.
+  \item \textbf{Ignorance prior}: \step{1} + \step{2} $\rightarrow$ $p(\theta) \propto 1/\theta$.
+  \item \textbf{Optimal strategy}:
+\end{enumerate}
+
+\vspace{.3cm}
+\centering
+\keyresult{\tilde{\vartheta}(x) = \theta_u \exp \left[ \int d\theta \, p(\theta|x) \log \left( \frac{\theta}{\theta_u} \right) \right]}
+
+\source{\doi{10.1103/PhysRevLett.127.190402}{Phys. Rev. Lett. 127, 190402 (2021)}}
+
+\end{frame}

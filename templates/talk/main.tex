@@ -1,0 +1,55 @@
+% Author: Jesús Rubio
+% Email: jesus@rubiojimenez.com
+% Created: 2026-10
+
+\documentclass[
+	11pt,
+	aspectratio=169
+]{beamer}
+
+\input{preamble/packages}
+\input{preamble/macros}
+\input{preamble/config}
+
+\begin{document}
+
+\title{Title}
+\subtitle{Subtitle}
+\event{Event}
+\date{Location, date\textsuperscript{th}}
+\author{Presenter}
+\institute{Organisation}
+\email{Email address}
+\homepage{Website}
+
+\frame[plain]{\titlepage}
+\stepcounter{framenumber}
+
+% Opening
+\include{slides/outline}
+\include{slides/transition}
+
+% Motivation
+\include{slides/figure}
+\include{slides/position}
+\include{slides/diagram}
+
+% Theory
+\include{slides/equation}
+\include{slides/theorem}
+\include{slides/table}
+\include{slides/comparison}
+\include{slides/summary}
+\include{slides/steps}
+
+% Results
+\include{slides/images}
+\include{slides/remarks}
+
+% Closing
+\include{slides/outlook}
+\include{slides/collaborators}
+\include{slides/contributions}
+
+\End
+\end{document}

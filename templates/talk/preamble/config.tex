@@ -1,0 +1,56 @@
+\usetheme[sans]{Arguelles}
+
+\setbeamerfont{title}{series=\bfseries,size=\LARGE}
+\setbeamerfont{subtitle}{series=\mdseries,size=\Large}
+\setbeamerfont{frame title}{series=\bfseries,size=\Large}
+\setbeamerfont{frame subtitle}{series=\mdseries,size=\large}
+\setbeamerfont{block title}{series=\bfseries}
+
+\definecolor{mygrey}{RGB}{235,235,235}
+\colorlet{storygrey}{oc-gray-9!80}
+\definecolor{storyline}{RGB}{190,190,190}
+\definecolor{myblue}{RGB}{34,31,150}
+\definecolor{mygreen}{RGB}{44,85,17}
+\definecolor{myred}{RGB}{155,0,0}
+
+\graphicspath{{figures/}}
+
+\setbeamersize{
+  text margin left=1.21cm,
+  text margin right=1.21cm
+}
+
+\setbeamertemplate{frametitle}{%
+  \hspace{0.7cm}%
+  \begin{beamercolorbox}[wd=\dimexpr\paperwidth-1.21cm\relax]{normal text}
+    {\usebeamerfont{frame title}\insertframetitle}\hfill
+    {\usebeamerfont{frame subtitle}\insertframesubtitle}
+  \end{beamercolorbox}%
+}
+
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{%
+  \hfill\smash{\raisebox{.37cm}{\footnotesize\color{oc-gray-6}\insertframenumber}}\hspace{.26cm}
+}
+
+\setlist[itemize,1]{label=$\circ$}
+
+\tikzset{>=Latex}
+
+\tcbset{
+  colback=oc-gray-0,
+  colframe=storygrey,
+  coltext=oc-gray-8,
+  fonttitle=\bfseries
+}
+
+\SetTblrInner{
+  cells={c,m},
+  hlines={storyline},
+  vlines={storyline},
+  rowsep=7pt,
+  stretch=0
+}
+
+\setlength{\TPHorizModule}{\textwidth}
+\setlength{\TPVertModule}{\textwidth}

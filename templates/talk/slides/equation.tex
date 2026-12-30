@@ -1,0 +1,17 @@
+\begin{frame}
+
+\frametitle{Slide with an annotated equation}
+
+\centering
+\begin{tikzpicture}[line width=.9pt]
+  \node (posterior) at (-2.6,0) {\Large $p(\theta|x)$};
+  \node at (-1.2,0) {\Large $\propto$};
+  \node[text=myblue] (prior) at (0,0) {\Large $p(\theta)$};
+  \node[text=mygreen] (likelihood) at (1.6,0) {\Large $p(x|\theta)$};
+
+  \draw[->] (posterior) -- (-2.6,1.4) node[above] {posterior};
+  \draw[->,myblue] (prior) -- (0,-1.4) node[below] {prior};
+  \draw[->,mygreen] (likelihood) -- (1.6,1.4) node[above] {likelihood};
+\end{tikzpicture}
+
+\end{frame}

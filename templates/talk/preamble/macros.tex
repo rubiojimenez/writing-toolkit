@@ -1,0 +1,104 @@
+\newcommand{\bs}[1]{\boldsymbol{#1}}
+
+\newcommand{\place}[4]{%
+  {\textblockorigin{.5\paperwidth}{0pt}%
+  \begin{textblock}{.3}[.5,0](#1,#2)
+    \centering
+    #3\par
+    \vspace{-.1cm}
+    {\footnotesize #4\par}
+  \end{textblock}}%
+}
+
+\newcommand{\source}[1]{%
+  {\textblockorigin{.26cm}{\dimexpr\paperheight-.34cm\relax}%
+  \begin{textblock}{.9}[0,1](0,0)
+    \raggedright\footnotesize #1\par
+  \end{textblock}}%
+}
+
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+
+\newtcolorbox{customthm}[2][]{title=#1: #2}
+
+\newtcolorbox{messagebox}[1]{
+  halign=flush center,
+  halign title=flush center,
+  title=#1
+}
+
+\newtcbox{\card}{
+  on line,
+  colback=white,
+  colframe=storyline,
+  boxrule=.4pt,
+  boxsep=.15cm,
+  left=0pt,
+  right=0pt,
+  top=0pt,
+  bottom=0pt
+}
+
+\newcommand{\keyresult}[1]{%
+  \tikz[baseline=(k.base)]
+    \node[draw=storygrey,line width=.8pt,inner sep=4pt] (k) {$\displaystyle #1$};%
+}
+
+\NewDocumentCommand{\step}{m}{%
+  \tikz[baseline=(n.base)]
+    \node[circle,draw,line width=.7pt,inner sep=0pt,minimum size=1.35em,font=\footnotesize] (n) {#1};%
+}
+
+\newcommand{\team}[3]{%
+  \begin{minipage}[t]{.42\textwidth}
+    \centering
+    \textbf{#1}\\[.15cm]
+    #2\\
+    {\footnotesize #3}
+  \end{minipage}%
+}
+
+\newcommand{\gridaux}[2]{%
+  \path[use as bounding box] (#1) rectangle (#2);
+  \draw[step=0.5cm, gray!50, very thin]
+    (current bounding box.south west) grid (current bounding box.north east);
+  \draw[black!50, thick]
+    (current bounding box.west) -- (current bounding box.east);
+  \draw[black!50, thick]
+    (current bounding box.south) -- (current bounding box.north);
+}
+
+\newcommand{\atomicon}{%
+  \begin{tikzpicture}[baseline=-0.5ex,line width=1.05pt,scale=.58]
+    \draw (0,0) ellipse (1.05 and .42);
+    \draw[rotate=60] (0,0) ellipse (1.05 and .42);
+    \draw[rotate=-60] (0,0) ellipse (1.05 and .42);
+    \fill (0,0) circle (.10);
+  \end{tikzpicture}%
+}
+
+\newcommand{\measurementicon}{%
+  \begin{tikzpicture}[baseline=-0.5ex,line width=1.05pt,scale=.58]
+    \draw (-.85,-.55) -- (.85,-.55);
+    \draw (-.65,-.18) arc[start angle=180,end angle=0,radius=.65];
+    \draw[-{Latex[length=4pt,width=4pt]}] (-.05,.02) -- (.63,.58);
+  \end{tikzpicture}%
+}
+
+\newcommand{\gaussianicon}{%
+  \begin{tikzpicture}[baseline=-0.5ex,line width=1.05pt,scale=.58]
+    \draw (-.85,-.55) -- (-.85,.85);
+    \draw (-.85,-.55) -- (.95,-.55);
+    \draw[samples=60,smooth,domain=-.75:.85]
+      plot (\x,{1.15*exp(-4*(\x-.05)*(\x-.05))-.48});
+    \draw[densely dashed] (.05,-.55) -- (.05,.66);
+  \end{tikzpicture}%
+}
+
+\newcommand{\personicon}{%
+  \begin{tikzpicture}
+    \fill[mygrey] (0,0) rectangle (1.3,1.6);
+    \fill[storygrey] (.65,.98) circle (.27);
+    \fill[storygrey] (.15,0) to[out=90,in=180] (.65,.62) to[out=0,in=90] (1.15,0) -- cycle;
+  \end{tikzpicture}%
+}
