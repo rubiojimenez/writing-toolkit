@@ -24,10 +24,11 @@ I am gradually migrating older templates to this structure.
 The document types covered are
 
 - journal articles;
-- technical notes;
 - referee responses;
+- technical notes;
 - conference abstracts;
 - abstract collections;
+- talks;
 - research proposals; and
 - cover letters.
 
@@ -40,9 +41,9 @@ main.pdf
 
 are provided for a quick preview.
 
-I use the Libertinus typeface together with the corresponding Libertinus math font.
-Besides liking their appearance, they are open source, widely available, and produce consistent output across Linux, macOS and Windows.
-For proposals and cover letters, however, I switch to sans serif to make them easier to read.
+I use the Libertinus typeface together with the corresponding Libertinus math font in most templates.
+For proposals and cover letters, I switch to sans serif to make them easier to read.
+Talks use the Argüelles Beamer theme, with Alegreya Sans for text and AMS Euler for equations.
 
 ## Command-line utilities
 
